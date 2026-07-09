@@ -2,6 +2,7 @@ import { useState } from 'react'
 import logo from './assets/millionaire-logo.png'
 import './App.css'
 
+// Här sparar vi alla frågor. Varje objekt har en fråga, fyra svar och vilket svar som är rätt.
 const questionBank = [
   {
     question: 'Vad används React främst till?',
@@ -55,9 +56,11 @@ const questionBank = [
   },
 ]
 
+// Den här funktionen blandar en array utan att ändra originalet.
 function shuffleArray(items) {
   const shuffled = [...items]
 
+  // Vi går baklänges genom arrayen och byter plats på varje svar med ett slumpat svar.
   for (let index = shuffled.length - 1; index > 0; index -= 1) {
     const randomIndex = Math.floor(Math.random() * (index + 1))
     const currentItem = shuffled[index]
@@ -68,6 +71,7 @@ function shuffleArray(items) {
   return shuffled
 }
 
+// Varje ny spelomgång får samma frågor, men svarsalternativen hamnar i ny ordning.
 function createGameQuestions() {
   return questionBank.map((question) => ({
     ...question,
@@ -76,26 +80,31 @@ function createGameQuestions() {
 }
 
 function App() {
+  // State är data som React kommer ihåg och som kan ändras när användaren spelar.
   const [gameQuestions, setGameQuestions] = useState(createGameQuestions)
   const [currentQuestion, setCurrentQuestion] = useState(0)
   const [selectedAnswer, setSelectedAnswer] = useState('')
   const [status, setStatus] = useState('playing')
 
+  // Här räknar vi ut information som behövs för den fråga som visas just nu.
   const question = gameQuestions[currentQuestion]
   const hasAnswered = selectedAnswer !== ''
   const isCorrect = selectedAnswer === question.correctAnswer
 
   function handleAnswer(answer) {
+    // Om spelaren redan har svarat ska knapparna inte kunna ändra svaret.
     if (hasAnswered || status !== 'playing') return
 
     setSelectedAnswer(answer)
 
+    // Fel svar avslutar spelet direkt.
     if (answer !== question.correctAnswer) {
       setStatus('lost')
     }
   }
 
   function goToNextQuestion() {
+    // Om spelaren klarade sista frågan är hela spelet vunnet.
     if (currentQuestion === gameQuestions.length - 1) {
       setStatus('won')
       return
@@ -106,6 +115,7 @@ function App() {
   }
 
   function restartGame() {
+    // När spelet startas om blandas svaren igen.
     setGameQuestions(createGameQuestions())
     setCurrentQuestion(0)
     setSelectedAnswer('')
@@ -123,6 +133,7 @@ function App() {
         </div>
 
         <div className="answers">
+          {/* map skapar en knapp för varje svar i arrayen. */}
           {question.answers.map((answer) => {
             const showCorrect = hasAnswered && answer === question.correctAnswer
             const showWrong = selectedAnswer === answer && !isCorrect
@@ -142,6 +153,7 @@ function App() {
           })}
         </div>
 
+        {/* Den här rutan visas bara när svaret är rätt och spelet fortfarande pågår. */}
         {hasAnswered && status === 'playing' && (
           <div className="message success">
             <p>Rätt! Svaret är {question.correctAnswer}.</p>
@@ -149,6 +161,7 @@ function App() {
           </div>
         )}
 
+        {/* Den här rutan visas bara när spelaren har svarat fel. */}
         {status === 'lost' && (
           <div className="message danger">
             <p>Spelet är slut. Rätt svar var {question.correctAnswer}.</p>
@@ -156,6 +169,7 @@ function App() {
           </div>
         )}
 
+        {/* Den här rutan visas bara när spelaren har klarat alla frågor. */}
         {status === 'won' && (
           <div className="message success">
             <p>Du svarade rätt på alla 10 React-frågor!</p>
